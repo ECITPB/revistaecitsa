@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Revista ECIT SÁ</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #f8fafc;
+            --text-color: #0f172a;
+            --text-light: #64748b;
+            --accent-color: #2563eb;
+            --shadow-md: 0 20px 25px -5px rgba(0, 0, 0, 0.05);
+            --transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.7;
+        }
+
+        header {
+            padding: 1.2rem 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            background: rgba(248, 250, 252, 0.85);
+            backdrop-filter: blur(15px);
+            z-index: 1000;
+            border-bottom: 1px solid rgba(0,0,0,0.04);
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-weight: 900;
+            font-size: 1.4rem;
+            color: var(--text-color);
+            text-decoration: none;
+        }
+
+        nav button {
+            background: none; border: none; margin-left: 1.5rem;
+            font-weight: 600; cursor: pointer; color: var(--text-light);
+            font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px;
+            transition: var(--transition);
+        }
+
+        nav button:hover { color: var(--accent-color); }
+
+        .hero {
+            padding: 5rem 8% 2rem;
+            text-align: center;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .hero h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2.2rem, 5vw, 3.8rem);
+            line-height: 1.1;
+            margin-bottom: 1rem;
+            font-weight: 900;
+        }
+
+        .filter-container {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 1.5rem 8%;
+            position: sticky;
+            top: 70px;
+            background: var(--bg-color);
+            z-index: 900;
+        }
+
+        .filter-btn {
+            background: var(--text-color);
+            color: #fff;
+            border: 1px solid var(--text-color);
+            padding: 0.7rem 1.8rem;
+            border-radius: 100px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            box-shadow: var(--shadow-md);
+            cursor: default;
+        }
+
+        main { padding: 2rem 8% 8rem; max-width: 1300px; margin: 0 auto; }
+        .article-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 3rem; }
+        
+        .card { cursor: pointer; transition: var(--transition); opacity: 0; transform: translateY(20px); animation: cardReveal 0.6s forwards; }
+        .card-img-wrapper { width: 100%; height: 420px; border-radius: 8px; overflow: hidden; margin-bottom: 1.2rem; box-shadow: 0 4px 12px rgba(0,0,0,0.03); }
+        .card-img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1); }
+        .card:hover { transform: translateY(-10px); }
+        .card:hover .card-img { transform: scale(1.1); }
+        .card-title { font-family: 'Playfair Display', serif; font-size: 1.5rem; line-height: 1.3; margin: 0.5rem 0; }
+
+        #article-viewer {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #fff; z-index: 2000; display: none; opacity: 0;
+            transform: translateY(40px); transition: var(--transition); overflow-y: auto;
+        }
+        #article-viewer.active { display: block; opacity: 1; transform: translateY(0); }
+        .btn-close { position: fixed; top: 2rem; right: 2rem; background: #000; color: #fff; border: none; width: 50px; height: 50px; border-radius: 50%; cursor: pointer; z-index: 2100; transition: var(--transition); }
+        .btn-close:hover { transform: rotate(90deg); background: var(--accent-color); }
+        .viewer-hero { width: 100%; height: 65vh; object-fit: cover; }
+        .viewer-content { max-width: 800px; margin: 0 auto; padding: 4rem 1.5rem 8rem; }
+        .viewer-content img { width: 100%; border-radius: 8px; margin: 2rem 0; }
+
+        #about-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.5); backdrop-filter: blur(10px); display: none; align-items: center; justify-content: center; z-index: 3000; opacity: 0; transition: 0.4s; }
+        .about-content { background: #fff; padding: 3.5rem; max-width: 550px; border-radius: 16px; text-align: center; transform: scale(0.9); transition: 0.4s; }
+        #about-modal.active { display: flex; opacity: 1; }
+        #about-modal.active .about-content { transform: scale(1); }
+
+        @keyframes cardReveal { to { opacity: 1; transform: translateY(0); } }
+
+        @media (max-width: 768px) { 
+            header { padding: 1rem 5%; } 
+            .viewer-hero { height: 40vh; }
+            .filter-container { top: 60px; padding: 1rem 5%; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <a href="#" class="logo">REVISTA ECIT SÁ</a>
+    <nav>
+        <button onclick="toggleAbout(true)">Manifesto</button>
+    </nav>
+</header>
+
+<section class="hero">
+    <h1 id="page-title">Ciência que Transforma</h1>
+    <p id="page-subtitle" style="color: var(--text-light); font-size: 1.1rem;">Leia</p>
+</section>
+
+<div class="filter-container">
+    <div class="filter-btn">Artigos Científicos</div>
+</div>
+
+<main>
+    <div class="article-grid" id="grid"></div>
+</main>
+
+<div id="article-viewer">
+    <button class="btn-close" onclick="closeArticle()">✕</button>
+    <img src="" id="full-img" class="viewer-hero">
+    <article class="viewer-content">
+        <span id="full-category" style="color:var(--accent-color); font-weight:800; font-size:0.75rem; text-transform: uppercase; letter-spacing: 1px;"></span>
+        <h2 id="full-title" style="font-family:'Playfair Display'; font-size:clamp(2.2rem, 5vw, 3.2rem); margin: 1rem 0; font-weight: 900;"></h2>
+        <p id="full-author" style="color:var(--text-light); margin-bottom: 3rem; font-weight: 500;"></p>
+        <div id="full-content" style="font-size:1.15rem; color:#334155;"></div>
+    </article>
+</div>
+
+<div id="about-modal" onclick="toggleAbout(false)">
+    <div class="about-content" onclick="event.stopPropagation()">
+        <h2 style="font-family:'Playfair Display'; margin-bottom:1.5rem; font-size: 2.2rem;">Nosso Projeto</h2>
+        <p style="color: var(--text-light); margin-bottom: 2rem;">A Revista ECIT SÁ é um projeto voltado à promoção da leitura e da escrita, com foco na produção textual fundamentada em pesquisas e orientada pelo professor Leandro Dantas.</p>
+        <button onclick="toggleAbout(false)" style="padding:1.1rem 2.8rem; background:#000; color:#fff; border:none; border-radius:50px; cursor:pointer; font-weight:700;">VOLTAR</button>
+    </div>
+</div>
+
+<script>
+    /* ORDEM DOS ARTIGOS: Altere os IDs na lista abaixo para definir qual aparece primeiro */
+    const ordemExibicao = [7, 6, 5, 3, 2, 1];
+
+    const publicacoes = [
+        { 
+            id: 1, 
+            setor: "artigo", 
+            mes: "Abril", 
+            titulo: "IA na Educação Moderna", 
+            autor: "Lucas Silva", 
+            resumo: "Algoritmos moldando o aprendizado contemporâneo.", 
+            imagem: "https://marketing4ecommerce.net/en/wp-content/uploads/sites/8/2025/02/history-of-openai-how-the-famous-company-that-created-chatgpt-and-dall-e-was-founded-1.jpg", 
+            conteudo: `O avanço da inteligência artificial não é mais uma promessa de futuro...` 
+        },
+        { 
+            id: 2, 
+            setor: "artigo", 
+            mes: "Agosto", 
+            titulo: "Vazamento de dados: quando informações pessoais caem nas mãos erradas", 
+            autor: "Joana Mayra", 
+            resumo: "o vazamento é um dos tipos mais conhecidos de incidentes de segurança e pode resultar em fraudes", 
+            imagem: "https://proximonivel.claro.com.br/wp-content/uploads/2022/08/vazamento-de-dados-753x425.jpg", 
+            conteudo: `Vivemos em uma sociedade cada vez mais conectada. Compras, pagamentos, serviços públicos, redes sociais, bancos e até atividades escolares dependem do compartilhamento de informações pela internet. Nesse cenário, proteger os dados pessoais deixou de ser apenas uma preocupação das empresas de tecnologia e passou a fazer parte da vida cotidiana. Entre os principais riscos está o vazamento de dados, um problema que pode atingir pessoas, empresas e instituições públicas.<br><br><b>O que é um vazamento de dados?</b><br><br>O vazamento de dados ocorre quando informações que deveriam estar protegidas são acessadas, coletadas, divulgadas ou repassadas de forma indevida. Entre os dados que podem ser expostos estão nome, CPF, endereço, telefone, senhas, informações bancárias e outros dados pessoais.<br><br>De acordo com a Autoridade Nacional de Proteção de Dados (ANPD), o vazamento é um dos tipos mais conhecidos de incidentes de segurança e pode resultar em fraudes, golpes, uso indevido e até comercialização de dados pessoais.<br><br>Um vazamento pode acontecer de diferentes maneiras. Ataques cibernéticos, falhas de configuração, vulnerabilidades em sistemas, ausência de atualizações de segurança e erros humanos estão entre os fatores que podem contribuir para a exposição de informações. Por isso, segurança digital não depende apenas de equipamentos e programas: envolve também procedimentos adequados e comportamento responsável por parte dos usuários.<br><br><b>Por que os vazamentos são perigosos?</b><br><br>A exposição de dados pessoais pode facilitar diferentes tipos de golpes. Com informações obtidas de maneira indevida, criminosos podem tentar se passar por outra pessoa, aplicar golpes financeiros, obter acesso indevido a contas ou utilizar os dados para realizar novas fraudes.<br><br>O problema se torna ainda mais preocupante quando diferentes informações são combinadas. Um conjunto aparentemente simples de dados pode permitir que criminosos construam um perfil mais completo da vítima e utilizem técnicas de engenharia social para aumentar a credibilidade de seus golpes.<br><br>O phishing é um exemplo. Nessa modalidade de fraude, criminosos utilizam mensagens, sites ou páginas falsas para tentar obter informações ou induzir a vítima a realizar determinada ação. O CERT.br acompanha estatísticas relacionadas a páginas falsas utilizadas em tentativas de phishing, incluindo golpes envolvendo bancos, cartões, meios de pagamento, comércio eletrônico e serviços de e-mail.<br><br><b>O que diz a LGPD?</b><br><br>No Brasil, a proteção dos dados pessoais possui como principal marco legal a Lei Geral de Proteção de Dados Pessoais (LGPD), Lei nº 13.709/2018. A legislação estabelece princípios como segurança, prevenção, transparência e responsabilização no tratamento de dados pessoais.<br><br>A LGPD determina que organizações adotem medidas técnicas e administrativas capazes de proteger os dados contra acessos não autorizados e situações acidentais ou ilícitas. Portanto, a responsabilidade pela proteção das informações não está somente no usuário: empresas e instituições que realizam o tratamento de dados também precisam implementar mecanismos adequados de segurança.<br><br>Em situações de incidente de segurança que envolvam dados pessoais e possam provocar risco ou dano relevante aos titulares, existem regras específicas para comunicação à ANPD e às pessoas afetadas.<br><br><b>Segurança digital exige tecnologia e comportamento</b><br><br>A proteção de dados não depende de uma única ferramenta. É necessário combinar recursos tecnológicos, políticas de segurança e educação digital.<br><br>Entre as medidas importantes estão o uso de senhas fortes e diferentes para cada serviço, autenticação multifator, atualização de aplicativos e sistemas, utilização de mecanismos de proteção e atenção a mensagens suspeitas. A própria ANPD destaca medidas como senhas fortes, criptografia, atualização de aplicativos e redução da quantidade de dados coletados como formas de diminuir riscos.<br><br>No setor financeiro, por exemplo, as instituições autorizadas pelo Banco Central devem manter políticas de segurança cibernética e planos de ação e resposta a incidentes. A regulamentação também contempla mecanismos de autenticação, criptografia, prevenção e detecção de intrusões, controles de acesso, cópias de segurança e avaliação e correção de vulnerabilidades.<br><br><b>Educação digital também é uma forma de proteção</b><br><br>Mesmo sistemas tecnologicamente avançados podem ser comprometidos quando as pessoas não reconhecem situações de risco. Por isso, a educação digital deve fazer parte das estratégias de segurança.<br><br>Saber identificar uma mensagem suspeita, desconfiar de links inesperados, não compartilhar senhas e verificar a identidade de quem solicita informações são atitudes simples, mas importantes. O conhecimento também ajuda a reduzir a vulnerabilidade diante de técnicas de engenharia social.<br><br>Essa conscientização deve alcançar diferentes grupos da sociedade, especialmente pessoas que possuem menor familiaridade com tecnologias digitais. Nesse sentido, campanhas educativas permanentes podem contribuir para que usuários de diferentes idades desenvolvam maior autonomia e capacidade de reconhecer tentativas de fraude.<br><br><b>Um problema que exige responsabilidade coletiva</b><br><br>O vazamento de dados não é apenas um problema técnico. Ele envolve privacidade, segurança, economia e cidadania. À medida que mais atividades passam a depender de ambientes digitais, cresce também a necessidade de proteger as informações que circulam nesses espaços.<br><br>A responsabilidade, portanto, é compartilhada. Empresas e instituições precisam investir em segurança, cumprir a legislação e estabelecer procedimentos para prevenir e responder a incidentes. Ao mesmo tempo, os usuários precisam desenvolver hábitos seguros e compreender que seus dados possuem valor.<br><br>O desafio não é impedir completamente a existência de riscos — algo praticamente impossível em um ambiente digital em constante transformação —, mas reduzir vulnerabilidades, identificar ameaças e fortalecer uma cultura de proteção de dados.<br><br>Nesse contexto, educação digital, segurança cibernética e proteção da privacidade deixam de ser assuntos restritos aos especialistas em tecnologia e passam a ser conhecimentos essenciais para a cidadania na sociedade conectada.<br><br><b>FONTES</b><br>Brasil. Lei Geral de Proteção de Dados Pessoais (LGPD). Lei nº 13.709, de 14 de agosto de 2018. Dispõe sobre o tratamento de dados pessoais, inclusive nos meios digitais, por pessoa natural ou por pessoa jurídica de direito público ou privado. Disponível no Portal do Planalto.<br>Autoridade Nacional de Proteção de Dados (ANPD). Órgão da administração pública federal responsável por zelar, implementar e fiscalizar o cumprimento da LGPD em todo o território nacional. Informações e guias orientativos em gov.br/anpd.<br>Estratégia Nacional de Segurança Cibernética (E-Ciber). Decreto nº 10.222, de 5 de fevereiro de 2020. Estabelece as diretrizes e objetivos para orientar a sociedade e o Estado brasileiro na prevenção e resposta a incidentes cibernéticos.<br>Banco Central do Brasil (BACEN). Resolução CMN nº 4.893/2021 (e regulamentações afins do sistema financeiro). Dispõe sobre a política de segurança cibernética e sobre os requisitos para a contratação de serviços de processamento e armazenamento de dados e de computação em nuvem pelas instituições financeiras.` 
+        },
+{ 
+            id: 3, 
+            setor: "artigo", 
+            mes: "Agosto", 
+            titulo: "Fim da escala 6x1: o que está em discussão e os possíveis impactos", 
+            autor: "Luiz Guilherme", 
+            resumo: "..", 
+            imagem: "https://spbancarios.com.br/sites/default/files/styles/interna_grande/public/destaques/2024-11/6x1.png?itok=kHD3xMXz", 
+            conteudo: `A escala 6x1 é um modelo de organização da jornada de trabalho em que o empregado trabalha durante seis dias consecutivos e tem direito a um dia de descanso semanal. Esse sistema é comum em atividades que funcionam todos os dias da semana, como comércio, supermercados, farmácias, restaurantes, hotéis, serviços de atendimento e diferentes áreas que operam em regime de plantão.<br><br>Nos últimos anos, a possibilidade de acabar com esse modelo ganhou espaço no debate público brasileiro. A discussão envolve a redução da jornada semanal e a ampliação do período de descanso dos trabalhadores. Mas o que exatamente está sendo proposto? Em que estágio está a discussão no Congresso Nacional? E quais podem ser os efeitos da mudança para trabalhadores e empresas?<br><br><b>O que é a escala 6x1?</b><br>Na prática, a escala 6x1 significa que o trabalhador cumpre seis dias de atividade e, posteriormente, tem um dia de repouso semanal remunerado. A legislação brasileira atualmente estabelece, como regra geral, jornada normal de até 8 horas diárias e 44 horas semanais, além do direito ao repouso semanal remunerado, preferencialmente aos domingos. Esses direitos estão previstos no artigo 7º da Constituição Federal.<br>É importante destacar que a escala 6x1 não significa, por si só, que o trabalhador esteja trabalhando de forma irregular. Ela pode ser utilizada dentro das regras legais e das normas específicas aplicáveis a cada atividade e categoria profissional. O debate atual é justamente sobre uma possível mudança constitucional para estabelecer uma jornada menor e garantir dois dias de descanso por semana.<br><br><b>Quais propostas tratam do fim da escala 6x1?</b><br>A principal proposta atualmente em discussão é a PEC 221/2019, apresentada originalmente pelo deputado Reginaldo Lopes (PT-MG). Durante a tramitação na Câmara, a proposta recebeu um substitutivo elaborado pelo deputado Leo Prates (Republicanos-BA). Também esteve vinculada ao debate a PEC 8/2025, apresentada pela deputada Erika Hilton (PSOL-SP), que defendia uma redução ainda maior da jornada, para 36 horas semanais distribuídas em quatro dias. O texto aprovado pela Câmara, entretanto, estabeleceu uma solução diferente: jornada máxima de 40 horas semanais, cinco dias de trabalho e dois dias de descanso, sem redução salarial.<br><br><b>Em que fase está a proposta?</b><br>A PEC 221/2019 foi aprovada pela Câmara dos Deputados em dois turnos no dia 27 de maio de 2026.<br>No primeiro turno, foram 472 votos favoráveis e 22 contrários. No segundo turno, o placar foi de 461 votos a favor e 19 contra. Depois da aprovação, a proposta foi encaminhada ao Senado Federal.<br>No Senado, a matéria passou a tramitar na Comissão de Constituição e Justiça (CCJ). Em 24 de agosto de 2026, foi anunciado que o senador Omar Aziz (PSD-AM) será o relator da PEC 221/2019 na comissão. Isso significa que, até o momento, o fim da escala 6x1 ainda não virou uma regra nacional. A proposta precisa continuar seu processo legislativo no Senado e, caso seja modificada pelos senadores, poderá retornar à Câmara para nova análise.<br><br><b>Por que o fim da escala 6x1 é defendido?</b><br>Os defensores da mudança argumentam que a redução da jornada pode contribuir para melhorar a qualidade de vida dos trabalhadores.<br>Entre os principais argumentos estão: Mais tempo para descanso, convivência familiar e vida pessoal, saúde e qualidade de vida.<br>É importante evitar conclusões automáticas: os efeitos sobre saúde, produtividade e emprego dependem de fatores como o setor econômico, a organização da jornada e a forma como cada empresa implementar uma eventual mudança.<br><br><b>O que muda para o trabalhador se a PEC for aprovada?</b><br>Se o texto aprovado pela Câmara for mantido e transformado em emenda constitucional, a principal mudança será a substituição do limite atual de 44 horas semanais por 40 horas, acompanhada da garantia de dois dias de descanso remunerado por semana. Na prática, isso representa uma redução de quatro horas no limite semanal e uma mudança importante na organização das escalas.<br>É importante lembrar, entretanto, que a proposta ainda não está valendo. Até que o processo legislativo seja concluído e uma eventual emenda constitucional seja promulgada, continuam valendo as regras atuais.<br><br><b>O debate ainda está longe de terminar</b><br>Embora a Câmara tenha aprovado a PEC em dois turnos, o texto ainda precisa avançar no Senado. Em agosto de 2026, a proposta entrou em uma nova etapa de tramitação na Comissão de Constituição e Justiça, onde será analisada antes de eventuais votações no Senado. O presidente da Casa, Davi Alcolumbre, já havia classificado o fim da escala 6x1 entre as matérias prioritárias para análise das comissões.<br>O tema, portanto, continua aberto a debates e possíveis alterações. A discussão envolve uma questão central para o futuro do trabalho no Brasil: como equilibrar qualidade de vida, tempo de descanso, produtividade, geração de empregos e sustentabilidade econômica das empresas? Enquanto trabalhadores defendem mais tempo para descanso e vida pessoal, setores empresariais avaliam os possíveis custos e desafios de adaptação. O resultado final dependerá da tramitação no Senado e, eventualmente, de novas negociações entre parlamentares, trabalhadores e empregadores.<br><br><b>Fontes consultadas</b><br>Câmara dos Deputados — Agência Câmara: informações sobre a aprovação da PEC 221/2019 em dois turnos, conteúdo do substitutivo e regras de transição.<br>Câmara dos Deputados — Tramitação da PEC 221/2019: histórico oficial da proposta e envio ao Senado.<br>Senado Federal — Senado Notícias: informações sobre a chegada da PEC ao Senado e sua tramitação.<br>Senado Federal — atualização de agosto de 2026: escolha do relator da PEC 221/2019 na Comissão de Constituição e Justiça.<br>Senado Federal — pauta legislativa: inclusão da PEC do fim da escala 6x1 entre as prioridades de análise do Senado.<br>Planalto — Constituição Federal: regras atuais sobre jornada de trabalho, repouso semanal e direitos dos trabalhadores.` 
+        },
+        { 
+            id: 5, 
+            setor: "artigo", 
+            mes: "Agosto", 
+            titulo: "O Crescimento Acelerado dos Cassinos Online (Bets): Impactos e Desafios na Sociedade Contemporânea", 
+            autor: "Nayara, Bruna, Laura e José Francisco", 
+            resumo: "Uma análise sobre o avanço das apostas virtuais, seus reflexos econômicos e psicológicos na sociedade atual.", 
+            imagem: "https://conjur.com.br/wp-content/uploads/2024/06/jogo-do-tigrinho-fortune-tiger-300x224-1.jpeg", 
+            conteudo: `<b>INTRODUÇÃO</b><br><br>O crescimento dos cassinos online tem aumentado bastante nos últimos anos por causa do avanço da tecnologia e do fácil acesso à internet. Com apenas alguns cliques, qualquer pessoa pode fazer apostas pelo celular, e a divulgação nas redes sociais faz com que esses jogos pareçam uma forma simples de ganhar dinheiro. Muitos jovens acabam sendo atraídos por propagandas, influenciadores e promessas de lucro rápido, sem perceber que as chances de perder também são grandes.<br><br>Apesar de parecerem uma oportunidade de ganhar dinheiro, os cassinos online podem causar prejuízos financeiros, endividamento e até dependência. Algumas pessoas continuam apostando para tentar recuperar o que perderam, mas acabam gastando ainda mais e enfrentando problemas emocionais, como ansiedade e estresse. Por isso, é importante conscientizar a população sobre os riscos dessas plataformas e incentivar um uso mais responsável da internet, evitando a ideia de que as apostas são um caminho fácil para obter dinheiro.<br><br><b>Tecnologia e facilidade de acesso</b><br><br>O crescimento das apostas virtuais está ligado ao uso dos celulares. As plataformas podem ser acessadas a qualquer hora e em qualquer lugar. O Pix facilita os depósitos e permite transferências instantâneas. Com isso, muitas pessoas apostam por impulso. Também podem gastar mais dinheiro sem perceber.<br><br><b>Publicidade e influência</b><br><br>As casas de apostas investem em propagandas nas redes sociais. Elas também patrocinam clubes, campeonatos e eventos esportivos. Influenciadores divulgam as apostas para conquistar novos usuários. Muitas propagandas mostram apenas a possibilidade de ganhar dinheiro. Os riscos de perdas e endividamento são pouco apresentados.<br><br><b>Impactos sociais e regulamentação</b><br><br>As apostas podem prejudicar o orçamento das famílias. Muitas pessoas acabam acumulando dívidas e enfrentando problemas financeiros. O uso excessivo também pode causar dependência e conflitos familiares. Por isso, é necessário controlar a publicidade dessas plataformas. A regulamentação deve proteger os consumidores e combater crimes financeiros.<br><br>O crescimento acelerado das casas de aposta no Brasil está diretamente ligado à popularização da internet, dos celulares e das redes sociais. Atualmente, apostar tornou-se algo simples e acessível, já que basta criar uma conta para participar de jogos e eventos esportivos. Além disso, muitas empresas investem em propagandas com influenciadores, jogadores e clubes famosos, transmitindo a ideia de que apostar é uma forma rápida de ganhar dinheiro. Nesse sentido, a reflexão de Zygmunt Bauman sobre a sociedade de consumo ajuda a entender esse cenário, pois o desejo de obter benefícios imediatos é constantemente estimulado pela publicidade. Apesar de movimentarem a economia e receberem regulamentação por meio da Lei nº 14.790/2023, as bets também podem causar endividamento e dependência. Muitas pessoas passam a apostar acreditando que conseguirão recuperar perdas ou melhorar sua situação financeira, mas acabam comprometendo o orçamento familiar. Por isso, o crescimento desse setor precisa ser acompanhado de fiscalização mais rigorosa, campanhas educativas e medidas de proteção aos usuários. Afinal, como estabelece o artigo 196 da Constituição Federal, a saúde é direito de todos e dever do Estado, o que inclui a prevenção de problemas relacionados ao vício em jogos.<br><br><b>Conclusão</b><br><br>Conclui-se que o crescimento acelerado dos cassinos online é resultado dos avanços tecnológicos e da facilidade de acesso à internet, tornando as apostas cada vez mais presentes na sociedade. No entanto, essa popularização também gera preocupações, como o vício, o endividamento e os problemas emocionais que podem afetar os apostadores e suas famílias. Além disso, a divulgação constante dessas plataformas nas redes sociais contribui para atrair novos usuários, muitas vezes sem que eles compreendam os riscos envolvidos.<br><br>Diante desse cenário, torna-se necessário que o governo amplie a fiscalização das plataformas de apostas, estabeleça medidas mais rigorosas de proteção aos usuários e promova campanhas educativas nas escolas e nos meios de comunicação. Também é importante que a população compreenda que os cassinos online podem causar prejuízos financeiros e psicológicos, especialmente quando utilizados sem controle. Portanto, embora a tecnologia ofereça praticidade e novas formas de entretenimento, seu uso deve ser acompanhado de responsabilidade, informação e prevenção, a fim de reduzir os impactos negativos das apostas virtuais na sociedade.<br><br><b>FONTES DE PESQUISA</b><br><br>- <b>Constituição Federal de 1988 — artigo 196:</b> Foi consultada para falar sobre o direito à saúde e o dever do Estado de prevenir problemas que podem afetar a população.<br>- <b>Lei nº 14.790/2023:</b> Usada para explicar as regras e a regulamentação das apostas de quota fixa no Brasil.<br>- <b>BAUMAN, Zygmunt. Vida para Consumo. Rio de Janeiro: Zahar, 2008:</b> Serviu de base para relacionar o consumo, a publicidade e a busca por ganhos rápidos.<br>- <b>Ministério da Fazenda — Secretaria de Prêmios e Apostas:</b> Consultado para obter informações sobre o funcionamento e a fiscalização das empresas de apostas.<br>- <b>Banco Central do Brasil:</b> Consultado para pesquisar o uso do Pix e sua relação com as transferências feitas para plataformas de apostas.<br>- <b>Wikipedia / Google</b>` 
+        },
+        { 
+            id: 6, 
+            setor: "artigo", 
+            mes: "Outubro", 
+            titulo: "Impactos das Redes Sociais nas Eleições Brasileiras de 2026", 
+            autor: "Pablo Kallil", 
+            resumo: "Redes Sociais nas Eleições Brasileiras de 2026", 
+            imagem: "https://www.hubspot.com/hubfs/media/Engajamentonasredessociaisvejaasmelhoresestrategiaspara2023.jpeg", 
+            conteudo: `<b>RESUMO</b><br><br>O ano de 2026 provou aos cientistas sociais que as mídias digitais podem, sim, 
+definir uma eleição, por meio de notícias enganosas, coordenação em massa de 
+grupos com um objetivo como o canal do Whatsapp “Exército do Lula”, organizado 
+pelo deputado federal André Janones. No Brasil, nunca antes um presidente havia 
+tido uma virada do primeiro pro segundo turno no período p, e o atual presidente da 
+república, Luiz Inácio Lula da Silva conseguiu quebrar esse tabu, de fato, houve 
+uma virada histórica, tanto a direita brasileira como também a esquerda, se juntaram 
+contra a ameaça golpista, extremista do ex candidato Flávio Nantes Bolsonaro e 
+juntos conseguiram a virada e reelegeram o presidente Lula.
+
+<br><br><b>INTRODUÇÃO</b><br><br>
+
+Para início, gostaria de fazer um questionamento, em qual lugar que você vai 
+atualmente que não há pessoas com a cara no celular? A realidade de pessoas 
+aproveitando aquela dose enorme e fácil de dopamina que as redes sociais 
+aprenderam a explorar não é tão distante. Hoje, em qualquer lugar há pessoas 
+acessando as redes, seja no metrô, no ônibus, no trânsito, nas escolas, nas igrejas, 
+nas ruas, tudo nos dias de hoje está modernizado e segundo o IBGE, 88,9% da 
+população de 10 anos ou mais tinha celular em 2024. Esse dado demonstra que 
+muitas pessoas fazem o uso de celulares. Outra afirmação que vale indagar é que 
+segundo o IBGE, a proporção de usuários da internet no país ultrapassou 90% da 
+população de 10 anos ou mais, em 2025. 
+Todos os dados trazidos à tona nesse primeiro parágrafo evidenciam uma realidade 
+já observada antes pelas pessoas comuns, de que, quase todos estão conectados, 
+e que cada vez mais os celulares estão presentes nas mãos dos brasileiros. 
+A realidade não poderia ser outra, sim, as redes definiram o resultado das eleições 
+brasileiras de 2026. 
+
+<br><br><b>Desenvolvimento</b><br><br>
+Com cada vez mais brasileiros conectados, de fato, o principal vetor que 
+impulsionou as eleições de 2026 no Brasil, foram as redes. Políticos de extrema 
+direita assim com de extrema esquerda, conquistaram um espaço nas decisões 
+diplomáticas do país por meios de cortes (vídeos de 1 a 3 minutos recortados de um 
+discurso feito por eles), produzidos e editados para o Tik Tok e Instagram, que 
+atualmente as redes sociais mais utilizadas pelo povo brasileiro. 
+Esses vídeos já vêm com uma linguagem manipuladora que inspiram para iludir e 
+atrair o eleitor brasileiro, que possui um fraco processo formativo político, graças à 
+desvalorização das disciplinas que formam o caráter social, como: Sociologia, 
+Geografia, Filosofia, História, Artes, Literatura, para abrir espaço para outras 
+disciplinas que formam para o mercado profissional. 
+Essa mudança instigou os alunos da rede pública, (que são maioria no país), a 
+trocarem valores sociais por valores individuais, dando abertura para a extrema 
+direita adentrar nas mentes dessas pessoas com discursos de prosperidade 
+financeira, alimentando a imaginação que a meritocracia era algo real. 
+Já os eleitores mais velhos caíram em um discurso de que em 20 anos de governo 
+do Partido dos Trabalhadores (PT), não havia tido mudança. E não houve grande 
+mudanças para os que sempre tiveram um apoio financeiro, porém, para a 
+população mais pobre, houve sim avanços históricos nos quais não iremos entrar no 
+mérito. 
+Com esse espaço conquistado, antes pelo seu pai em 2018 e 2022, por meio das 
+redes e da facada que ele sofreu durante sua campanha em 2018, o ex-presidente 
+Jair Messias Bolsonaro, impulsionou Flávio Bolsonaro indiretamente, mesmo preso 
+no ano de 2026. 
+
+<br><br><b>A Grande virada</b><br><br>
+O segundo turno das eleições presidenciais de 2026 foi marcado por uma 
+reviravolta política que combinou mobilização popular, manifestações estudantis, 
+reorganização da comunicação eleitoral e uso intensivo das redes sociais. No 
+primeiro turno, realizado em 4 de outubro, Luiz Inácio Lula da Silva terminou atrás 
+de Flávio Bolsonaro, obtendo 45,16% dos votos válidos, contra 47,03% do 
+adversário. O resultado provocou preocupação entre apoiadores do presidente e 
+evidenciou as dificuldades da campanha em ampliar sua base eleitoral. Três 
+semanas depois, em 25 de outubro, Lula foi reeleito com 51,74% dos votos válidos, 
+tornando-se o primeiro candidato na história democrática brasileira a reverter, no 
+segundo turno, uma derrota na votação inicial. O resultado foi atribuído a uma 
+combinação de fatores, entre eles a mobilização nas ruas, a reorganização da 
+comunicação digital, a recuperação da participação eleitoral e a conquista de novos 
+eleitores.
+
+Um dos primeiros sinais de reação ocorreu na mobilização estudantil. Na noite 
+seguinte ao primeiro turno, estudantes da Universidade Federal Fluminense 
+realizaram um protesto em Niterói contra a possibilidade de retorno de um 
+integrante da família Bolsonaro à Presidência. Dois dias depois, uma nova 
+manifestação reuniu estudantes no centro do Rio de Janeiro. Nos dias seguintes, 
+iniciativas semelhantes se espalharam por outras localidades, dando origem a 
+mobilizações que contribuíram para recuperar o ânimo de setores da esquerda que 
+haviam recebido o resultado inicial com desânimo. A defesa da democracia, o receio 
+de retrocessos em direitos sociais e a preocupação com a concentração de poder 
+estiveram entre as motivações presentes nesses atos. Em seu discurso de vitória, 
+Lula agradeceu aos jovens que foram às ruas defender a democracia. Conforme 
+análise publicada pelo jornal britânico The Guardian em 26 de outubro, as 
+manifestações estudantis ajudaram a reanimar a campanha e se articularam com a 
+mobilização nas redes sociais. 
+Nesse contexto, ganhou destaque a atuação do deputado federal André Janones, 
+responsável pelo canal de WhatsApp denominado “Exército do Lula”. Criado em 
+abril de 2026, o canal tinha aproximadamente 60 mil seguidores após o primeiro 
+turno. Diante da derrota inicial, Janones decidiu transformá-lo em uma estrutura de 
+mobilização digital, com o objetivo de organizar apoiadores e ampliar a presença da 
+candidatura petista nas redes. Em cerca de três semanas, o canal chegou a quase 
+11 milhões de inscritos. A dimensão alcançada pela iniciativa tornou Janones uma 
+das figuras mais comentadas da campanha, e Lula o chamou de “nosso general” 
+durante as celebrações da vitória na Avenida Paulista. 
+O funcionamento do “Exército do Lula” se baseava na distribuição frequente de 
+mensagens, vídeos, áudios e tarefas de divulgação. Janones convocava os 
+participantes a compartilhar publicações, utilizar hashtags, curtir conteúdos, assistir 
+a vídeos e convidar outras pessoas para participar do canal. Em vez de apenas 
+divulgar informações, a iniciativa procurava transformar cada apoiador em um 
+participante ativo da disputa política. As tarefas eram apresentadas como missões 
+coletivas, acompanhadas de linguagem de urgência e referências a soldados, tropas 
+e exército. Essa abordagem ajudava a criar um sentimento de pertencimento e 
+oferecia aos apoiadores atividades concretas que podiam realizar diariamente. 
+A estratégia também buscava interferir na circulação dos conteúdos pelas 
+plataformas digitais. A lógica era aumentar rapidamente o número de interações em 
+determinadas publicações, favorecendo sua visibilidade nos sistemas de 
+recomendação. As ações eram frequentemente coordenadas para ocorrer em 
+horários específicos, concentrando curtidas, visualizações e compartilhamentos em 
+um curto intervalo. Entre os exemplos relatados pelo jornal espanhol El País 
+estavam uma mobilização de panelaços durante uma entrevista televisiva de 
+Bolsonaro e uma ação na qual apoiadores publicaram simultaneamente imagens 
+usando a camisa da seleção brasileira e fazendo o gesto da letra “L” com as mãos. 
+A intenção era produzir um volume de atividade suficientemente expressivo para 
+chamar a atenção dos algoritmos e ampliar o alcance das mensagens para além 
+dos grupos que já apoiavam Lula. 
+Uma característica importante dessa estratégia foi a tentativa de ultrapassar as 
+chamadas bolhas políticas. Em vez de concentrar os esforços exclusivamente nos 
+eleitores que já concordavam com a campanha, os participantes eram incentivados 
+a fazer com que os conteúdos chegassem a pessoas com diferentes opiniões e 
+hábitos de consumo de informação. Instagram e X, antigo Twitter, estavam entre as 
+principais plataformas utilizadas nas missões. Ao mesmo tempo, Janones orientava 
+os apoiadores a evitar determinadas interações com perfis adversários, inclusive 
+discussões que poderiam aumentar a visibilidade de publicações bolsonaristas. A 
+intenção era disputar a atenção do público sem necessariamente impulsionar o 
+conteúdo dos adversários por meio de respostas e confrontos. 
+A conquista dos indecisos e dos eleitores que não haviam comparecido às urnas 
+tornou-se uma prioridade. Depois do primeiro turno, a campanha precisava 
+compensar a vantagem numérica de Flávio Bolsonaro e enfrentar a expectativa de 
+que os eleitores dos candidatos derrotados migrariam majoritariamente para o 
+campo adversário. A estratégia digital procurou alcançar pessoas que ainda não 
+haviam definido o voto, eleitores que consideravam a abstenção e cidadãos que 
+poderiam reconsiderar sua preferência. A ampliação da circulação de conteúdos 
+pretendia levar a mensagem de Lula para além do público tradicional da esquerda, 
+alcançando usuários que não acompanhavam diretamente os canais oficiais da 
+campanha. 
+A mudança na comunicação do próprio presidente também teve importância. 
+Durante o segundo turno, Lula passou a aparecer em vídeos mais informais, 
+gravados em estilo de selfie, com uma linguagem mais direta e menos dependente 
+da mediação de entrevistas e pronunciamentos institucionais. O objetivo era 
+aproximá-lo do cotidiano dos eleitores, especialmente dos mais jovens, que 
+consumiam boa parte das informações políticas por meio de vídeos curtos e redes 
+sociais. Em vez de apresentar somente a trajetória política do presidente e seus 
+feitos anteriores, a comunicação passou a enfatizar aspectos de sua história 
+pessoal e sua relação com o mundo do trabalho. 
+Um episódio que ganhou destaque ocorreu após Flávio Bolsonaro fazer referência, 
+durante o debate final, à perda de um dedo por Lula em um acidente de trabalho. A 
+campanha respondeu recuperando a história do acidente sofrido pelo presidente 
+quando era jovem trabalhador e relacionando sua experiência às condições 
+enfrentadas por trabalhadores brasileiros. A mensagem foi difundida digitalmente, 
+acompanhada da hashtag #SomosTodos9Dedos, que estimulou manifestações de 
+solidariedade e compartilhamentos. O episódio exemplificou como uma situação 
+potencialmente desfavorável foi convertida em uma narrativa de identificação social, 
+aproximando a imagem de Lula das experiências de trabalhadores e pessoas que 
+enfrentam dificuldades econômicas. 
+A comunicação eleitoral também foi acompanhada de iniciativas relacionadas às 
+condições materiais da população. O governo anunciou medidas e antecipações de 
+benefícios sociais nas semanas finais da disputa, incluindo pagamentos ligados ao 
+principal programa de transferência de renda destinado às famílias pobres. A 
+análise publicada pelo The Guardian apontou que a mobilização nas ruas e nas 
+redes ocorreu simultaneamente a essas medidas, o que dificulta atribuir a vitória a 
+uma única estratégia. A preocupação com emprego, renda, direitos sociais e custo 
+de vida continuou sendo relevante para o debate eleitoral, enquanto a campanha 
+buscava apresentar Lula como uma alternativa capaz de proteger direitos e evitar 
+retrocessos democráticos. 
+Apesar da importância atribuída ao “Exército do Lula”, a iniciativa também enfrentou 
+questionamentos na Justiça Eleitoral. O canal foi suspenso temporariamente em 
+duas ocasiões após pedidos relacionados à campanha adversária, e seu 
+funcionamento foi restabelecido depois de decisões e providências perante o 
+Tribunal Superior Eleitoral. As controvérsias evidenciaram as dificuldades de 
+estabelecer limites entre mobilização política, atuação coordenada nas redes e 
+cumprimento das regras eleitorais. Além disso, o alcance de uma publicação ou o 
+número de inscritos em um canal não demonstram, por si só, que os usuários foram 
+convencidos a mudar de voto. A influência efetiva da iniciativa sobre o resultado 
+permanece difícil de medir isoladamente. 
+No resultado final, Lula passou de aproximadamente 53,9 milhões de votos no 
+primeiro turno para cerca de 64,2 milhões no segundo, um aumento superior a dez 
+milhões de votos. Flávio Bolsonaro também ampliou sua votação, mas terminou 
+derrotado. A diferença evidencia que a reeleição não dependeu somente da 
+transferência de votos entre candidatos, mas também da recuperação de eleitores 
+que não haviam comparecido à primeira votação e da conquista de pessoas que 
+reconsideraram suas escolhas. A combinação de mobilização estudantil, 
+manifestações públicas, articulações políticas, mudança na comunicação do 
+presidente e organização digital ajudou a transformar um cenário inicialmente 
+desfavorável em uma vitória eleitoral.
+
+<br><br><b>Conclusão</b><br><br>
+A experiência de 2026 demonstra a importância da integração entre mobilização 
+presencial e comunicação digital nas disputas eleitorais contemporâneas. As 
+manifestações estudantis contribuíram para recuperar a confiança de apoiadores e 
+recolocar a defesa da democracia no centro do debate. O canal de André Janones, 
+por sua vez, ofereceu uma estrutura de participação contínua, na qual milhões de 
+pessoas receberam orientações para divulgar conteúdos e ampliar sua circulação. A 
+campanha também procurou tornar a comunicação de Lula mais direta e próxima da 
+vida cotidiana, ao mesmo tempo que disputava a atenção de indecisos e eleitores 
+ausentes. Embora não seja possível atribuir a vitória exclusivamente ao canal ou às 
+manifestações, a reviravolta eleitoral mostrou como organização coletiva, 
+comunicação política e participação popular podem atuar conjuntamente em uma 
+disputa acirrada.
+
+<br><br><b>Referências</b><br><br>
+Tribunal Superior Eleitoral — resultado do primeiro turno; 
+The Guardian — análise sobre as manifestações e as redes sociais; 
+El País — reportagem sobre André Janones e o “Exército do Lula” 
+Al Jazeera — análise da mobilização digital 
+Senado Federal — proclamação do resultado final.
+`
+        },
+{ 
+            id: 7, 
+            setor: "artigo", 
+            mes: "Outubro", 
+            titulo: "Obstáculos para o alcance da igualdade e diversidade de gênero no Brasil", 
+            autor: "Aldenizia Arcanjo; Ingridy Gabrielly", 
+            resumo: ".", 
+            imagem: "https://jornal.usp.br/wp-content/uploads/2021/05/20210511_igualdade-de-genero.jpg", 
+            conteudo: `
+
+<br><br><b>RESUMO</b><br><br>
+
+O artigo analisa os principais desafios para a promoção da igualdade e da diversidade de gênero no Brasil, destacando como diferentes grupos sociais interpretam essa pauta.
+Apresenta que o preconceito contra pessoas trans e outras identidades de gênero é resultado
+de fatores históricos, culturais, sociais e religiosos, refletindo em discriminação no convívio
+social, no mercado de trabalho e em altos índices de violência. Também discute a influência
+do debate político sobre o tema, apontando que discursos contrários à diversidade mobilizam
+parte do eleitorado e podem contribuir para a exclusão social. A análise mostra que, embora
+muitos conservadores apoiem a igualdade entre homens e mulheres, parte deles rejeita a
+ampliação de direitos para outras identidades de gênero, enquanto os progressistas
+demonstram maior apoio à diversidade, ainda que o preconceito também exista neste grupo.
+Como conclusão, o estudo defende que a valorização da diversidade, juntamente à criação de
+políticas públicas e ao fortalecimento do respeito e da dignidade, é essencial para reduzir a
+discriminação e construir uma sociedade mais justa, inclusiva e igualitária.
+
+<br><br><b>INTRODUÇÃO</b><br><br>
+Este artigo apresenta os principais empecilhos que perpetuam a desigualdade de gênero no
+Brasil, abordando dados como: reportagens, estudos e opiniões próprias de figuras influentes,
+para que, a partir dessa análise, se possa compreender como cada grupo social - em destaque,
+a população conservadora e a progressista - interpreta a pauta.
+Nesse contexto, o estudo busca compreender como diferentes polos sociais interpretam os
+desafios presentes no Brasil hoje para o alcance da igualdade de gênero, considerando
+aspectos como comportamento, embasamento e as condições que influenciam seu
+pensamento.
+
+<br><br><b>DESENVOLVIMENTO</b><br><br>
+A igualdade e diversidade de gênero é o reconhecimento de que as identidades vão além da
+divisão binária entre homem e mulher, garantindo que todas as pessoas sejam reconhecidas e
+respeitadas. Enquanto a igualdade defende direitos e oportunidades equivalentes, a
+
+diversidade promove que todas as identidades de gênero merecem ser respeitadas e são
+válidas.
+Os comportamentos preconceituosos contra pessoas que em sua construção social não se
+identificam como cisgênero são frutos de raízes históricas, culturais sociais e principalmente
+religiosos, onde se criou a narrativa que o que deve ser aceito na sociedade é o ‘normal’,
+perpetuando um preconceito sem motivações além do puro ódio e discriminação por pessoas
+que fogem de normas impostas por instituições religiosase seus seguidores.
+Ainda leva-se em consideração as expectativas postas em homens e mulheres desde o
+momento que nascem, esperando que todos sigam as ideias que a população impõem sobre
+eles, e no momento que esses ideais se encontram com a existência de pessoas trans, o
+desconforto de sentir que algo não está seguindo o padrão do mundo é algo incabível,
+resultando em maior proliferação de preconceito.
+O preconceito com a diversidade de gênero não só afeta diretamente o convívio de pessoas
+trans e os demais outros gêneros em sociedade, mas também sua vida profissional, com a
+média de LGBTQIAPN+ desempregados tendo seu índice dobrado em relação a
+heterossexuais e cisgêneros. Bem como, aqueles que já estão empregados sofrem de
+discriminação em seu ambiente de trabalho.
+De volta ao convívio social, em centros comerciais, como shoppings e outros pontos de
+convivência, é relatado que frequentemente pessoas transsexuais são barradas ou expulsas por
+sua identidade, dificultando amplamente a inclusão de todos em uma sociedade que devia ser
+justa, igualitária e respeitosa.
+No Brasil, a diversidade de gênero se tornou um campo central de disputa política. Lucas
+Pavanato e Nikolas Ferreira se elegeram não por propostas produtivas para a sociedade, mas
+sim por destilarem preconceito a pessoas não cisgênero.
+Nikolas ficou nacionalmente conhecido por um discurso, em 2023, em que colocou uma
+peruca loira na tribuna da Câmara e afirmou que "as mulheres estão perdendo seu espaço para
+homens que se sentem mulheres" (BRASIL DE FATO, 2025). Pavanato centra sua atuação
+em pautas contra pessoas trans e apresentou um projeto de lei que estabelece o sexo biológico
+como critério único para competições esportivas, afirmando que "mesmo após as
+intervenções hormonais, as diferenças fisiológicas entre homens e mulheres não são
+eliminadas". Ambos foram eleitos com mais de 3 milhões de votos cada (BRASIL DE FATO,
+2026), o que mostra que o discurso anti-diversidade mobiliza eleitoralmente.
+Essa disputa tem consequências concretas. Em 2025, 80 pessoas trans foram assassinadas
+no Brasil em razão de sua identidade de gênero, sendo 82% dos casos episódios de extrema violência. Minas Gerais e Ceará lideraram, com oito mortes cada (ANTRA, 2026). A
+violência letal contra pessoas trans não ocorre de forma vazia, ela se entrelaça diretamente
+com discursos políticos que se opõem ao seu grupo.
+
+<br><br><b>ANÁLISE</b><br><br>
+Após observação durante o estudo, foi apurado que, a maioria das pessoas que são
+denominadas “conservadores” são favoráveis a igualdade de gênero entre homens e mulheres,
+porém, ao serem perguntados sobre os demais gêneros, um número expressivo se posicionou
+contra a ideia de equivalência de direitos. Ademais, também foram analisadas as motivações
+de seus posicionamentos, sendo embasados principalmente em princípios religiosos.
+Enquanto o grupo “progressista” se mostrou, em sua maior parte, a favor da igualdade e
+diversidade de gênero, contudo, vale salientar que mesmo com superioridade em relação ao
+grupo de conservadores na quantidade de pessoas que são a favor da diversidade de gênero,
+ainda assim, há um grande número que possuem preconceito em relação a gêneros que não
+sejam cis.
+Considera-se que a igualdade e diversidade de gênero é essencial para uma sociedade mais
+justa e inclusiva. Com base especialmente nas causas sociais e estudos, é perceptível a
+importância da valorização de diferentes identidades de gênero, que contribui diretamente
+para a diminuição da discriminação, fazendo com que gradativamente a população possa
+viver em respeito mútuo. Dessa forma, é fundamental a criação de mais políticas públicas de
+inclusão e garantia de direitos em documentos oficiais.
+
+<br><br><b>CONCLUSÃO</b><br><br>
+O artigo defende que o preconceito em relação a igualdade e diversidade de gênero é um
+problema social estrutural que afeta diversos indivíduos que se sentem amedrontados em
+viver em uma sociedade que destila ódio sem precedentes em sua existência. Também destaca
+a importância de meios e políticas públicas que busquem incluir todos os grupos sociais em
+todos os âmbitos, sem rótulos por sua identificação pessoal, promovendo uma comunidade
+em harmonia.
+A garantia dessa igualdade é fundamental para uma sociedade mais inclusiva e acolhedora,
+pois assegura a integração social de todos de forma respeitosa e promove as mesmas
+
+oportunidades independente do seu grupo. Por isso, é essencial promover o diálogo e a
+dignidade além das diferenças, visando um ambiente mais igualitário e inclusivo.
+
+<br><br><b>REFERÊNCIAS</b><br><br>
+1. https://www.radiobrisasorocaba.com.br/news-67-dos-evangelicos-sao-contra-o-casam
+ento-entre-pessoas-do-mesmo-sexo-diz-pesquisa
+2. https://agenciabrasil.ebc.com.br/politica/noticia/2025-11/pesquisa-indica-mulheres-jo
+vens-mais-progressistas-que-homens
+3. https://www12.senado.leg.br/noticias/especiais/especial-cidadania/vida-de-transexuais
+-no-brasil-e-marcada-por-preconceito-e-violencia/transexuais-sao-alvo-de-preconceito
+-violencia-e-assassinatos
+4. https://g1.globo.com/trabalho-e-carreira/noticia/2026/05/27/trabalhadores-lgbtqia-bras
+il-banco-mundial.ghtml
+5. https://portal.trt11.jus.br/index.php/comunicacao/11501-dados-revelam-que-pessoas-tr
+ans-e-travestis-seguem-excluidas-do-mercado-de-trabalho-e-entre-as-principais-vitim
+as-de-violencia-no-brasil
+6. https://revistaafirmativa.com.br/mais-de-67-das-pessoas-trans-sofrem-com-exclusao-f
+amiliar-e-violencia-policial/
+7. https://g1.globo.com/politica/noticia/2025/04/19/quais-sao-os-direitos-das-pessoas-tra
+ns-no-brasil.ghtml
+8. brasildefato.com.br/2026/01/26/entre-alices-e-christinas-mg-foi-o-estado-que-mais-m
+atou-pessoas-trans-em-2025/
+9. https://agenciabrasil.ebc.com.br/direitos-humanos/noticia/2026-01/brasil-ainda-e-o-pa
+is-que-mais-mata-pessoas-trans-e-travestis-no-mundo
+10. https://www.cartacapital.com.br/politica/lucas-pavanato-e-nikolas-ferreira-sao-os-dep
+utados-mais-bem-votados-do-pais
+
+` 
+        },
+
+
+
+
+
+
+
+
+
+
+
+
+    ];
+
+    function getArtigosOrdenados() {
+        const ordenados = ordemExibicao.map(id => publicacoes.find(p => p.id === id)).filter(Boolean);
+        const naoOrdenados = publicacoes.filter(p => !ordemExibicao.includes(p.id));
+        return [...ordenados, ...naoOrdenados];
+    }
+
+    function renderCards(lista) {
+        const grid = document.getElementById('grid');
+        grid.style.opacity = '0';
+        
+        setTimeout(() => {
+            grid.innerHTML = lista.map((item, index) => `
+                <div class="card" onclick="openArticle(${item.id})" style="animation-delay: ${index * 0.1}s">
+                    <div class="card-img-wrapper"><img src="${item.imagem}" class="card-img"></div>
+                    <span style="font-size:0.7rem; color:var(--accent-color); font-weight:800; text-transform:uppercase;">
+                        ${item.setor} • Edição ${item.mes}
+                    </span>
+                    <h3 class="card-title">${item.titulo}</h3>
+                    <p style="color:var(--text-light); font-size:0.95rem;">${item.resumo}</p>
+                </div>
+            `).join('');
+            grid.style.opacity = '1';
+        }, 200);
+    }
+
+    function openArticle(id) {
+        const item = publicacoes.find(p => p.id === id);
+        if(!item) return;
+
+        document.getElementById('full-img').src = item.imagem;
+        document.getElementById('full-category').innerText = `${item.setor} • ${item.mes}`;
+        document.getElementById('full-title').innerText = item.titulo;
+        document.getElementById('full-author').innerText = `Por ${item.autor}`;
+        document.getElementById('full-content').innerHTML = item.conteudo;
+
+        const viewer = document.getElementById('article-viewer');
+        viewer.style.display = 'block';
+        setTimeout(() => viewer.classList.add('active'), 10);
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeArticle() {
+        const viewer = document.getElementById('article-viewer');
+        viewer.classList.remove('active');
+        setTimeout(() => {
+            viewer.style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }, 500);
+    }
+
+    function toggleAbout(show) {
+        const modal = document.getElementById('about-modal');
+        if(show) {
+            modal.style.display = 'flex';
+            setTimeout(() => modal.classList.add('active'), 10);
+        } else {
+            modal.classList.remove('active');
+            setTimeout(() => modal.style.display = 'none', 400);
+        }
+    }
+
+    window.onload = () => {
+        renderCards(getArtigosOrdenados());
+    };
+</script>
+
+</body>
+</html>
